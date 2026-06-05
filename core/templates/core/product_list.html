@@ -1,0 +1,77 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Каталог товаров - ООО ВелосипедДрайв{% endblock %}
+{% block h1 %}Каталог товаров{% endblock %}
+
+{% block content %}
+{% if can_use_filters %}
+<form class="toolbar" method="get" id="product-filter-form">
+    <input type="search" name="search" value="{{ current.search }}" placeholder="Поиск"
+           oninput="clearTimeout(this.delay); this.delay = setTimeout(() => this.form.submit(), 500);">
+    <select name="discount_range" onchange="this.form.submit()">
+        <option value="">Все скидки</option>
+        <option value="0_11" {% if current.discount_range == '0_11' %}selected{% endif %}>Скидка 0-11%</option>
+        <option value="11_15" {% if current.discount_range == '11_15' %}selected{% endif %}>Скидка 11-15%</option>
+        <option value="15_30" {% if current.discount_range == '15_30' %}selected{% endif %}>Скидка 15-30%</option>
+    </select>
+    <select name="sort_quantity" onchange="this.form.submit()">
+        <option value="">Кол-во без сортировки</option>
+        <option value="asc" {% if current.sort_quantity == 'asc' %}selected{% endif %}>Кол-во по возрастанию</option>
+        <option value="desc" {% if current.sort_quantity == 'desc' %}selected{% endif %}>Кол-во по убыванию</option>
+    </select>
+    <select name="sort_price" onchange="this.form.submit()">
+        <option value="">Цена без сортировки</option>
+        <option value="asc" {% if current.sort_price == 'asc' %}selected{% endif %}>Цена по возрастанию</option>
+        <option value="desc" {% if current.sort_price == 'desc' %}selected{% endif %}>Цена по убыванию</option>
+    </select>
+    <select name="sort_discount" onchange="this.form.submit()">
+        <option value="">Скидка без сортировки</option>
+        <option value="asc" {% if current.sort_discount == 'asc' %}selected{% endif %}>Скидка по возрастанию</option>
+        <option value="desc" {% if current.sort_discount == 'desc' %}selected{% endif %}>Скидка по убыванию</option>
+    </select>
+    <a class="btn secondary" href="{% url 'product_list' %}">Сбросить</a>
+    {% if can_edit_products %}
+        <a class="btn" href="{% url 'product_create' %}">Добавить товар</a>
+    {% endif %}
+</form>
+{% endif %}
+
+<section class="product-list">
+    {% for product in products %}
+        <article class="product-card {% if product.discount > 15 %}large-discount{% endif %} {% if product.quantity == 0 %}out-of-stock{% endif %}">
+            {% if product.photo %}
+                <img src="{{ product.photo.url }}" alt="{{ product.name }}">
+            {% else %}
+                <img src="{% static 'images/picture.png' %}" alt="Нет фото">
+            {% endif %}
+            <div class="product-info">
+                <h2>{{ product.category.name }} | {{ product.name }}</h2>
+                <p>{{ product.description|default:"Описание отсутствует" }}</p>
+                <p>Артикул: {{ product.article }}</p>
+                <p>Производитель: {{ product.manufacturer.name }}</p>
+                <p>Поставщик: {{ product.supplier.name }}</p>
+                <p>Цена:
+                    {% if product.discount %}
+                        <span class="old-price">{{ product.price }} руб.</span>
+                        {{ product.final_price|floatformat:2 }} руб.
+                    {% else %}
+                        {{ product.price }} руб.
+                    {% endif %}
+                </p>
+                <p>Единица измерения: {{ product.unit }}</p>
+                <p>Количество на складе: {{ product.quantity }}</p>
+                {% if can_edit_products %}
+                    <div class="actions">
+                        <a href="{% url 'product_edit' product.pk %}">Редактировать</a>
+                        <a href="{% url 'product_delete' product.pk %}">Удалить</a>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="discount">{{ product.discount|floatformat:0 }}%</div>
+        </article>
+    {% empty %}
+        <p>Товары не найдены.</p>
+    {% endfor %}
+</section>
+{% endblock %}

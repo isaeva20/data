@@ -1,0 +1,37 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Заказы - ООО ВелосипедДрайв{% endblock %}
+{% block h1 %}Заказы{% endblock %}
+
+{% block content %}
+{% if can_edit_orders %}
+<div class="toolbar">
+    <a class="btn" href="{% url 'order_create' %}">Добавить заказ</a>
+</div>
+{% endif %}
+
+<section class="order-list">
+    {% for order in orders %}
+        <article class="order-card">
+            <div class="order-card-main">
+                <span><b>Артикул заказа</b> {{ order.articles_summary|default:"-" }}</span>
+                <span><b>Статус заказа</b> {{ order.get_status_display }}</span>
+                <span><b>Адрес пункта выдачи</b> {{ order.pickup_point.address }}</span>
+                <span><b>Дата заказа</b> {{ order.order_date }}</span>
+                {% if can_edit_orders %}
+                    <div class="actions">
+                        <a href="{% url 'order_edit' order.pk %}">Редактировать</a>
+                        <a href="{% url 'order_delete' order.pk %}">Удалить</a>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="order-card-date">
+                <span>Дата доставки</span>
+                <strong>{{ order.delivery_date }}</strong>
+            </div>
+        </article>
+    {% empty %}
+        <p>Заказы не найдены.</p>
+    {% endfor %}
+</section>
+{% endblock %}
